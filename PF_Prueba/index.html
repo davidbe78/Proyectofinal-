@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zapatería Elegante - Sistema de Gestión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_base.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_admin.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_carrito.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_incio.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_modal.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_panel_admin.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_ventana_admin.css">
+    <link rel="stylesheet" href="Estilos_Unidos/estilo_galeria.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👞</text></svg>">
+
+<style>
+/* RESET COMPLETO - ELIMINAR CONFLICTOS */
+#landing-page {
+    display: block;
+    width: 100%;
+}
+
+/* ESTILOS MODAL - SIN !important que cause conflictos */
+.admin-login-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 10000;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-login-modal.active {
+    display: flex;
+}
+
+/* Botón admin visible */
+.admin-access-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: #8B4513;
+    color: white;
+    border: 2px solid #F4A460;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.admin-access-btn:hover {
+    background: #D2691E;
+    transform: scale(1.05);
+}
+</style>
+
+</head>
+<body>
+    <!-- Botón de Acceso Admin Fijo -->
+    <button id="open-admin-login" class="admin-access-btn">
+        <i class="fas fa-user-cog"></i> Acceso Admin
+    </button>
+
+    <!-- Modal de Login para Administrador -->
+    <div id="admin-login-modal" class="admin-login-modal">
+        <div class="modal-content admin-login-content">
+            <div class="modal-header">
+                <h2>Acceso Administrador</h2>
+                <button id="close-admin-login" class="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="login-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                
+                <form id="admin-login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="admin-username">Usuario:</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user-shield"></i>
+                            <input type="text" id="admin-username" name="username" placeholder="admin" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="admin-password">Contraseña:</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-key"></i>
+                            <input type="password" id="admin-password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor para el Panel de Admin (se cargará dinámicamente) -->
+    <div id="admin-panel-container"></div>
+
+    <!-- Landing Page -->
+    <div id="landing-page">
+        <!-- Contenedores para cada sección -->
+        <div id="nav-container"></div>
+        <div id="hero-container"></div>
+        <div id="productos-container"></div>
+        <div id="carrito-container"></div>
+        <div id="galeria-container"></div>
+        <div id="ubicacion-container"></div>
+        <div id="contacto-container"></div>
+        <div id="footer-container"></div>
+        <div id="login-modal"></div>
+    </div>
+
+<script>
+// =============================================
+// VERSIÓN SIMPLIFICADA Y 100% FUNCIONAL
+// =============================================
+
+console.log('🚀 INICIANDO SISTEMA - VERSIÓN SIMPLIFICADA');
+
+// Funciones básicas para el modal
+function abrirModalAdmin() {
+    console.log('🔓 ABRIENDO MODAL ADMIN');
+    const modal = document.getElementById('admin-login-modal');
+    if (modal) {
+        modal.classList.add('active');
+        console.log('✅ Modal abierto correctamente');
+    } else {
+        console.log('❌ No se encontró el modal');
+    }
+}
+
+function cerrarModalAdmin() {
+    console.log('🔒 CERRANDO MODAL ADMIN');
+    const modal = document.getElementById('admin-login-modal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+}
+
+// Configuración cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('📄 DOM Cargado - Configurando eventos');
+    
+    // 1. BOTÓN ABRIR MODAL - MÉTODO ÚNICO Y DIRECTO
+    const botonAdmin = document.getElementById('open-admin-login');
+    if (botonAdmin) {
+        console.log('✅ Botón admin encontrado');
+        
+        botonAdmin.addEventListener('click', function(e) {
+            console.log('🎯 Click en botón admin detectado');
+            e.preventDefault();
+            e.stopPropagation();
+            abrirModalAdmin();
+        });
+        
+        // También asignar onclick directo por seguridad
+        botonAdmin.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            abrirModalAdmin();
+            return false;
+        };
+    } else {
+        console.log('❌ NO se encontró el botón admin');
+    }
+    
+    // 2. BOTÓN CERRAR MODAL
+    const botonCerrar = document.getElementById('close-admin-login');
+    if (botonCerrar) {
+        botonCerrar.addEventListener('click', function(e) {
+            e.preventDefault();
+            cerrarModalAdmin();
+        });
+    }
+    
+    // 3. CERRAR MODAL AL HACER CLICK FUERA
+    const modal = document.getElementById('admin-login-modal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                cerrarModalAdmin();
+            }
+        });
+    }
+    
+    // 4. FORMULARIO DE LOGIN
+    const formulario = document.getElementById('admin-login-form');
+    if (formulario) {
+        formulario.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('admin-username').value;
+            const pass = document.getElementById('admin-password').value;
+            
+            console.log('🔐 Intentando login:', user);
+            
+            if (user === 'admin' && pass === 'admin123') {
+                console.log('✅ Login exitoso - Redirigiendo...');
+                alert('✅ Login exitoso - Redirigiendo al panel de administración');
+                cerrarModalAdmin();
+                
+                // Redirección al panel admin
+                window.location.href = 'Panel_Admin/admin-panel.html';
+            } else {
+                console.log('❌ Login fallido');
+                alert('❌ Credenciales incorrectas. Usa: admin / admin123');
+                document.getElementById('admin-password').value = '';
+            }
+        });
+    }
+    
+    console.log('🎯 CONFIGURACIÓN COMPLETADA - El botón debería funcionar');
+});
+
+// Función de emergencia global
+window.abrirAdmin = function() {
+    console.log('🚨 EMERGENCY: Abriendo modal desde consola');
+    abrirModalAdmin();
+};
+
+// Debug inicial
+console.log('💡 Si el botón no funciona, ejecuta en consola: abrirAdmin()');
+console.log('🔍 Elementos encontrados:');
+console.log('- Botón admin:', !!document.getElementById('open-admin-login'));
+console.log('- Modal:', !!document.getElementById('admin-login-modal'));
+</script>
+
+<!-- CARGAR SECCIONES DEL SITIO -->
+<script>
+// Cargar secciones después de que todo esté listo
+setTimeout(() => {
+    const filePaths = {
+        nav: 'Panel_Inicio/nav.html',
+        hero: 'Panel_Inicio/hero.html',
+        productos: 'Panel_Inicio/productos.html', 
+        carrito: 'Panel_Inicio/carrito.html',
+        galeria: 'Panel_Inicio/galeria.html',
+        ubicacion: 'Panel_Inicio/ubicacion.html',
+        contacto: 'Panel_Inicio/contacto.html',
+        footer: 'Panel_Inicio/footer.html'
+    };
+
+    async function loadSection(elementId, filePath) {
+        try {
+            const response = await fetch(filePath);
+            if (!response.ok) return false;
+            const html = await response.text();
+            document.getElementById(elementId).innerHTML = html;
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    Object.keys(filePaths).forEach(key => {
+        const elementId = key + '-container';
+        loadSection(elementId, filePaths[key]);
+    });
+}, 100);
+</script>
+
+<style>
+/* ESTILOS ESPECÍFICOS PARA PRODUCTOS - DEBEN IR AL FINAL */
+.products-section {
+    padding: 120px 0 80px !important;
+    background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%) !important;
+    min-height: 100vh !important;
+}
+
+.section-container {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 0 20px !important;
+}
+
+.section-title {
+    text-align: center !important;
+    font-size: 2.5rem !important;
+    color: var(--primary-color) !important;
+    margin-bottom: 50px !important;
+}
+
+.products-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+    gap: 30px !important;
+    width: 100% !important;
+}
+
+.product-card {
+    background: white !important;
+    border-radius: 15px !important;
+    overflow: hidden !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+}
+
+.product-card:hover {
+    transform: translateY(-10px) !important;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+.product-image {
+    height: 250px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+}
+
+.product-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transition: transform 0.3s ease !important;
+}
+
+.product-card:hover .product-image img {
+    transform: scale(1.1) !important;
+}
+
+.product-info {
+    padding: 25px !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+}
+
+.product-name {
+    font-size: 1.4rem !important;
+    color: var(--dark-color) !important;
+    margin: 0 !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+}
+
+.product-description {
+    color: #666 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    flex: 1 !important;
+}
+
+.product-price {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    color: var(--primary-color) !important;
+    margin: 0 !important;
+}
+
+/* Botón de añadir al carrito */
+.add-to-cart-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: var(--secondary-color) !important;
+    color: white !important;
+    padding: 12px 25px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    justify-content: center !important;
+    border: none !important;
+    cursor: pointer !important;
+    margin-top: 10px !important;
+    width: 100% !important;
+}
+
+.add-to-cart-btn:hover {
+    background: var(--primary-color) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+        gap: 20px !important;
+    }
+    
+    .products-section {
+        padding: 100px 0 60px !important;
+    }
+    
+    .section-title {
+        font-size: 2rem !important;
+        margin-bottom: 30px !important;
+    }
+    
+    .product-info {
+        padding: 20px !important;
+    }
+    
+    .product-name {
+        font-size: 1.2rem !important;
+    }
+    
+    .product-price {
+        font-size: 1.3rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .products-grid {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .section-container {
+        padding: 0 15px !important;
+    }
+    
+    .product-image {
+        height: 200px !important;
+    }
+}
+
+/* ESTILOS PARA ASEGURAR QUE LOS PRODUCTOS SE VEAN BIEN */
+#productos-container {
+    width: 100% !important;
+}
+
+#productos-container .products-section {
+    width: 100% !important;
+}
+
+#productos-container .products-grid {
+    width: 100% !important;
+}
+
+/* Reset de estilos conflictivos */
+#productos-container * {
+    box-sizing: border-box !important;
+}
+
+#productos-container .product-card {
+    min-height: 450px !important;
+}
+
+#productos-container .product-info {
+    min-height: 200px !important;
+}
+</style>
+
+</body>
+</html>

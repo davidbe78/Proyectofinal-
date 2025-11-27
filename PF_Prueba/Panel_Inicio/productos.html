@@ -1,0 +1,217 @@
+<!-- Sección Productos -->
+<section id="productos" class="products-section">
+    <div class="section-container">
+        <h2 class="section-title">Nuestros Productos</h2>
+        <div class="products-grid">
+            <!-- Producto 1 -->
+            <div class="product-card" data-product-id="zapato-formal">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1542280756-74b2f55e73ab?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=870&q=80" alt="Zapatos formales para hombre">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Zapato Formal Hombre</h3>
+                    <p class="product-description">Elegante zapato de cuero para ocasiones especiales.</p>
+                    <div class="product-price">$89.99</div>
+                </div>
+            </div>
+
+            <!-- Producto 2 -->
+            <div class="product-card" data-product-id="zapatillas-deportivas">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=898&q=80" alt="Zapatillas deportivas">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Zapatillas Deportivas</h3>
+                    <p class="product-description">Ideales para ejercicio y uso casual diario.</p>
+                    <div class="product-price">$65.99</div>
+                </div>
+            </div>
+
+            <!-- Producto 3 -->
+            <div class="product-card" data-product-id="botas-cuero">
+                <div class="product-image">
+                    <img src="/PF_Prueba/Imagenes/botas.jpg" alt="Botas de cuero">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Botas de Cuero</h3>
+                    <p class="product-description">Duraderas y resistentes para todo tipo de clima.</p>
+                    <div class="product-price">$120.99</div>
+                </div>
+            </div>
+
+            <!-- Producto 4 - Nuevo -->
+            <div class="product-card" data-product-id="sandalias-playa">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=880&q=80" alt="Sandalias de playa">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Sandalias de Playa</h3>
+                    <p class="product-description">Cómodas y frescas para días soleados.</p>
+                    <div class="product-price">$35.99</div>
+                </div>
+            </div>
+
+            <!-- Producto 5 - Nuevo -->
+            <div class="product-card" data-product-id="mocasines-elegantes">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1595341888016-a392ef81b7de?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=879&q=80" alt="Mocasines elegantes">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Mocasines Elegantes</h3>
+                    <p class="product-description">Perfectos para looks casuales y semi-formales.</p>
+                    <div class="product-price">$75.50</div>
+                </div>
+            </div>
+
+            <!-- Producto 6 - Nuevo -->
+            <div class="product-card" data-product-id="tennis-urbanos">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=764&q=80" alt="Tennis urbanos">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">Tennis Urbanos</h3>
+                    <p class="product-description">Estilo moderno y comodidad para el día a día.</p>
+                    <div class="product-price">$55.75</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<style>
+/* ESTILOS DEFINITIVOS PARA PRODUCTOS - AL FINAL DEL ARCHIVO */
+#productos-container .products-section {
+    padding: 120px 0 80px !important;
+    background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%) !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    display: block !important;
+}
+
+#productos-container .section-container {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 0 20px !important;
+    display: block !important;
+}
+
+#productos-container .section-title {
+    text-align: center !important;
+    font-size: 2.5rem !important;
+    color: #8B4513 !important;
+    margin-bottom: 50px !important;
+    display: block !important;
+}
+
+#productos-container .products-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+    gap: 30px !important;
+    width: 100% !important;
+}
+
+#productos-container .product-card {
+    background: white !important;
+    border-radius: 15px !important;
+    overflow: hidden !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 500px !important;
+}
+
+#productos-container .product-card:hover {
+    transform: translateY(-10px) !important;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+#productos-container .product-image {
+    height: 250px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+    width: 100% !important;
+}
+
+#productos-container .product-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transition: transform 0.3s ease !important;
+    display: block !important;
+}
+
+#productos-container .product-card:hover .product-image img {
+    transform: scale(1.1) !important;
+}
+
+#productos-container .product-info {
+    padding: 25px !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+    min-height: 250px !important;
+}
+
+#productos-container .product-name {
+    font-size: 1.4rem !important;
+    color: #333 !important;
+    margin: 0 !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+}
+
+#productos-container .product-description {
+    color: #666 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    flex: 1 !important;
+}
+
+#productos-container .product-price {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    color: #8B4513 !important;
+    margin: 0 !important;
+}
+
+#productos-container .add-to-cart-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: #8B4513 !important;
+    color: white !important;
+    padding: 12px 25px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    border: none !important;
+    cursor: pointer !important;
+    margin-top: auto !important;
+    width: 100% !important;
+}
+
+#productos-container .add-to-cart-btn:hover {
+    background: #D2691E !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #productos-container .products-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+        gap: 20px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    #productos-container .products-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>

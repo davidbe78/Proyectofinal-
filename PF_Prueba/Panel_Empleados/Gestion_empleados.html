@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Trabajadores - Zapatería Elegante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👞</text></svg>">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    
+    <style>
+        /* Estilos generales */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #D2691E, #8B4513);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        
+        .admin-header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        
+        .admin-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        
+        .admin-content {
+            padding: 25px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        /* Botones */
+        .admin-btn {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-btn:hover {
+            background: #A0522D;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        
+        .success-btn {
+            background: #27ae60;
+        }
+        
+        .success-btn:hover {
+            background: #219653;
+        }
+        
+        .warning-btn {
+            background: #f39c12;
+        }
+        
+        .warning-btn:hover {
+            background: #e67e22;
+        }
+        
+        /* Estadísticas */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 25px 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #D2691E;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            display: block;
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.95em;
+        }
+        
+        /* Secciones */
+        .admin-section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .section-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        /* Tablas */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 5px;
+            border: 1px solid #e1e1e1;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e1e1e1;
+            text-align: left;
+        }
+        
+        .admin-table th {
+            background-color: #f1f1f1;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .admin-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .admin-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        /* Estados */
+        .loading-text, .no-data, .error-text {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .error-text {
+            color: #e74c3c;
+        }
+        
+        /* Badges de estado */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .status-badge.activo {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.inactivo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Roles */
+        .role-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .role-admin {
+            background: #e8f4fd;
+            color: #0c5460;
+        }
+        
+        .role-gerente {
+            background: #e2f0e8;
+            color: #155724;
+        }
+        
+        .role-vendedor {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .role-almacen {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .role-soporte {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.4em;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s;
+        }
+        
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        
+        /* Formularios */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: border 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #8B4513;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.2);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Acciones */
+        .admin-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .section-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .admin-actions {
+                justify-content: center;
+            }
+            
+            .admin-table th, .admin-table td {
+                padding: 10px 12px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .admin-content {
+                padding: 15px;
+            }
+            
+            .admin-section {
+                padding: 15px;
+            }
+            
+            .admin-btn {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+        }
+
+        .firebase-status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .firebase-connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .firebase-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1><i class="fas fa-users-cog"></i> Gestión de Trabajadores</h1>
+            <p id="connection-status">Conectando a Firebase...</p>
+        </header>
+        
+        <section class="admin-content">
+            <h2><i class="fas fa-tachometer-alt"></i> Recursos Humanos</h2>
+            
+            <!-- Estado de Firebase -->
+            <div id="firebaseStatus" class="firebase-status" style="display: none;"></div>
+            
+            <!-- Estadísticas -->
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <span class="stat-number" id="total-trabajadores">0</span>
+                    <span class="stat-label">Total Trabajadores</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="trabajadores-activos">0</span>
+                    <span class="stat-label">Trabajadores Activos</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="roles-activos">5</span>
+                    <span class="stat-label">Roles Activos</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="nuevos-mes">0</span>
+                    <span class="stat-label">Nuevos este mes</span>
+                </div>
+            </div>
+
+            <!-- Sección de Trabajadores -->
+            <div class="admin-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-user-tie"></i> Lista de Trabajadores</h3>
+                    <div class="section-actions">
+                        <button class="admin-btn success-btn" onclick="abrirModalAgregar()">
+                            <i class="fas fa-user-plus"></i> Agregar Trabajador
+                        </button>
+                        <button class="admin-btn refresh-btn" onclick="cargarTrabajadores()">
+                            <i class="fas fa-sync-alt"></i> Actualizar
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre Completo</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Rol</th>
+                                <th>Fecha Contratación</th>
+                                <th>Salario</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trabajadores-table-body">
+                            <tr>
+                                <td colspan="9" class="loading-text">Cargando trabajadores...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="admin-actions">
+                <button class="admin-btn logout-btn" onclick="cerrarSesion()">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+                <a href="/PF_Prueba/Panel_Admin/admin-panel.html" class="admin-btn">
+                    <i class="fas fa-arrow-left"></i> Volver al Panel Principal
+                </a>
+                <button class="admin-btn warning-btn" onclick="exportarDatos()">
+                    <i class="fas fa-file-export"></i> Exportar Datos
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para agregar/editar trabajador -->
+    <div id="modalTrabajador" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTrabajadorTitulo">Agregar Nuevo Trabajador</h3>
+                <button class="close-btn" onclick="cerrarModal('modalTrabajador')">&times;</button>
+            </div>
+            <form id="formTrabajador">
+                <div class="form-group">
+                    <label for="nombre">Nombre Completo *</label>
+                    <input type="text" id="nombre" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="tel" id="telefono" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="direccion">Dirección</label>
+                    <input type="text" id="direccion" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="rol">Rol *</label>
+                    <select id="rol" class="form-control" required>
+                        <option value="">Seleccionar rol...</option>
+                        <option value="admin">Administrador</option>
+                        <option value="gerente">Gerente</option>
+                        <option value="vendedor">Vendedor</option>
+                        <option value="almacen">Almacén</option>
+                        <option value="soporte">Soporte</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fechaContratacion">Fecha de Contratación *</label>
+                    <input type="date" id="fechaContratacion" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="salario">Salario ($)</label>
+                    <input type="number" id="salario" class="form-control" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="estado">Estado</label>
+                    <select id="estado" class="form-control">
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="admin-btn logout-btn" onclick="cerrarModal('modalTrabajador')">Cancelar</button>
+                    <button type="submit" class="admin-btn success-btn" id="btnGuardarTrabajador">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // CONFIGURACIÓN DE FIREBASE
+        // =============================================
+        
+        // Configuración de Firebase - REEMPLAZA con tus datos reales
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXAMPLEEXAMPLEEXAMPLEEXAMPLE", // Reemplaza con tu apiKey
+            authDomain: "proyecto-final-kd.firebaseapp.com", // Este debería ser correcto
+            projectId: "proyecto-final-kd", // Este debería ser correcto
+            storageBucket: "proyecto-final-kd.appspot.com", // Este debería ser correcto
+            messagingSenderId: "123456789", // Reemplaza con tu senderId
+            appId: "1:123456789:web:abcdef123456" // Reemplaza con tu appId
+        };
+
+        let db = null;
+        let trabajadores = [];
+        let trabajadorEditando = null;
+
+        // Inicializar Firebase
+        function inicializarFirebase() {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                console.log('✅ Firebase inicializado correctamente');
+                mostrarEstadoFirebase('✅ Conectado a Firebase Firestore', 'firebase-connected');
+                document.getElementById('connection-status').innerHTML = '✅ Conectado a Firebase';
+                return true;
+            } catch (error) {
+                console.error('❌ Error inicializando Firebase:', error);
+                mostrarEstadoFirebase('❌ Error conectando a Firebase: ' + error.message, 'firebase-error');
+                document.getElementById('connection-status').innerHTML = '❌ Error de conexión';
+                return false;
+            }
+        }
+
+        function mostrarEstadoFirebase(mensaje, clase) {
+            const statusElement = document.getElementById('firebaseStatus');
+            statusElement.textContent = mensaje;
+            statusElement.className = 'firebase-status ' + clase;
+            statusElement.style.display = 'block';
+        }
+
+        // =============================================
+        // FUNCIONES DE NAVEGACIÓN
+        // =============================================
+        function cerrarSesion() {
+            console.log('🚪 Cerrando sesión...');
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                window.location.href = '../index.html';
+            }
+        }
+
+        // =============================================
+        // FUNCIONES PARA MODALES
+        // =============================================
+        function abrirModalAgregar() {
+            trabajadorEditando = null;
+            document.getElementById('modalTrabajadorTitulo').textContent = 'Agregar Nuevo Trabajador';
+            document.getElementById('formTrabajador').reset();
+            document.getElementById('btnGuardarTrabajador').textContent = 'Guardar';
+            
+            // Establecer fecha actual por defecto
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaContratacion').value = hoy;
+            
+            document.getElementById('modalTrabajador').style.display = 'flex';
+        }
+
+        function abrirModalEditar(id) {
+            const trabajador = trabajadores.find(t => t.id === id);
+            if (!trabajador) {
+                alert('Error: No se encontró el trabajador');
+                return;
+            }
+            
+            trabajadorEditando = id;
+            document.getElementById('modalTrabajadorTitulo').textContent = 'Editar Trabajador';
+            document.getElementById('nombre').value = trabajador.nombre || '';
+            document.getElementById('email').value = trabajador.email || '';
+            document.getElementById('telefono').value = trabajador.telefono || '';
+            document.getElementById('direccion').value = trabajador.direccion || '';
+            document.getElementById('fechaContratacion').value = trabajador.fechaContratacion || '';
+            document.getElementById('salario').value = trabajador.salario || '';
+            document.getElementById('estado').value = trabajador.estado || 'activo';
+            document.getElementById('rol').value = trabajador.rol || '';
+            
+            document.getElementById('btnGuardarTrabajador').textContent = 'Actualizar';
+            document.getElementById('modalTrabajador').style.display = 'flex';
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // =============================================
+        // FUNCIONES PARA TRABAJADORES CON FIREBASE
+        // =============================================
+        async function cargarTrabajadores() {
+            try {
+                const trabajadoresTable = document.getElementById('trabajadores-table-body');
+                trabajadoresTable.innerHTML = '<tr><td colspan="9" class="loading-text">🔄 Cargando trabajadores desde Firebase...</td></tr>';
+                
+                if (!db) {
+                    throw new Error("Firebase no está inicializado");
+                }
+                
+                console.log('📥 Cargando trabajadores desde Firebase...');
+                const querySnapshot = await db.collection('gestion_empleados').get();
+                trabajadores = [];
+                
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    trabajadores.push({ 
+                        id: doc.id,
+                        nombre: data.nombre || '',
+                        email: data.email || '',
+                        telefono: data.telefono || '',
+                        direccion: data.direccion || '',
+                        rol: data.rol || '',
+                        fechaContratacion: data.fechaContratacion || '',
+                        salario: data.salario || 0,
+                        estado: data.estado || 'activo',
+                        fechaCreacion: data.fechaCreacion || '',
+                        fechaActualizacion: data.fechaActualizacion || ''
+                    });
+                });
+
+                console.log('✅ Trabajadores cargados:', trabajadores);
+                
+                // Actualizar estadísticas
+                actualizarEstadisticas();
+
+                if (trabajadores.length === 0) {
+                    trabajadoresTable.innerHTML = '<tr><td colspan="9" class="no-data">📭 No hay trabajadores registrados en Firebase</td></tr>';
+                    return;
+                }
+
+                // Mostrar trabajadores en la tabla
+                trabajadoresTable.innerHTML = '';
+                trabajadores.forEach(trabajador => {
+                    const estado = trabajador.estado || 'activo';
+                    const rolNombre = obtenerNombreRol(trabajador.rol);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><small title="${trabajador.id}">${trabajador.id.substring(0, 8)}...</small></td>
+                        <td><strong>${trabajador.nombre || 'No especificado'}</strong></td>
+                        <td>${trabajador.email || 'No especificado'}</td>
+                        <td>${trabajador.telefono || 'No especificado'}</td>
+                        <td><span class="role-badge role-${trabajador.rol}">${rolNombre}</span></td>
+                        <td>${formatFecha(trabajador.fechaContratacion)}</td>
+                        <td>$${trabajador.salario ? parseFloat(trabajador.salario).toFixed(2) : '0.00'}</td>
+                        <td><span class="status-badge ${estado}">${estado}</span></td>
+                        <td>
+                            <button class="admin-btn" onclick="abrirModalEditar('${trabajador.id}')">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button class="admin-btn logout-btn" onclick="eliminarTrabajador('${trabajador.id}')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </td>
+                    `;
+                    trabajadoresTable.appendChild(row);
+                });
+
+                console.log('✅ Trabajadores cargados correctamente desde Firebase:', trabajadores.length, 'registros');
+
+            } catch (error) {
+                console.error('❌ Error cargando trabajadores:', error);
+                document.getElementById('trabajadores-table-body').innerHTML = 
+                    '<tr><td colspan="9" class="error-text">❌ Error: ' + error.message + '</td></tr>';
+                mostrarEstadoFirebase('❌ Error cargando datos: ' + error.message, 'firebase-error');
+            }
+        }
+
+        async function guardarTrabajador(event) {
+            event.preventDefault();
+            
+            try {
+                if (!db) {
+                    throw new Error("Firebase no está inicializado");
+                }
+
+                const trabajadorData = {
+                    nombre: document.getElementById('nombre').value,
+                    email: document.getElementById('email').value,
+                    telefono: document.getElementById('telefono').value,
+                    direccion: document.getElementById('direccion').value,
+                    rol: document.getElementById('rol').value,
+                    fechaContratacion: document.getElementById('fechaContratacion').value,
+                    salario: parseFloat(document.getElementById('salario').value) || 0,
+                    estado: document.getElementById('estado').value,
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                if (trabajadorEditando) {
+                    // Actualizar trabajador existente
+                    await db.collection('gestion_empleados').doc(trabajadorEditando).update(trabajadorData);
+                    console.log('✅ Trabajador actualizado en Firebase:', trabajadorEditando);
+                    mostrarEstadoFirebase('✅ Trabajador actualizado correctamente', 'firebase-connected');
+                } else {
+                    // Crear nuevo trabajador
+                    trabajadorData.fechaCreacion = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('gestion_empleados').add(trabajadorData);
+                    console.log('✅ Nuevo trabajador guardado en Firebase');
+                    mostrarEstadoFirebase('✅ Trabajador agregado correctamente', 'firebase-connected');
+                }
+                
+                cerrarModal('modalTrabajador');
+                cargarTrabajadores(); // Recargar la lista
+                
+            } catch (error) {
+                console.error('❌ Error guardando trabajador:', error);
+                mostrarEstadoFirebase('❌ Error guardando: ' + error.message, 'firebase-error');
+                alert('Error al guardar el trabajador: ' + error.message);
+            }
+        }
+
+        async function eliminarTrabajador(id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este trabajador?')) {
+                return;
+            }
+            
+            try {
+                if (!db) {
+                    throw new Error("Firebase no está inicializado");
+                }
+
+                await db.collection('gestion_empleados').doc(id).delete();
+                console.log('✅ Trabajador eliminado de Firebase:', id);
+                mostrarEstadoFirebase('✅ Trabajador eliminado correctamente', 'firebase-connected');
+                cargarTrabajadores();
+            } catch (error) {
+                console.error('❌ Error eliminando trabajador:', error);
+                mostrarEstadoFirebase('❌ Error eliminando: ' + error.message, 'firebase-error');
+                alert('Error al eliminar el trabajador: ' + error.message);
+            }
+        }
+
+        // =============================================
+        // FUNCIONES AUXILIARES
+        // =============================================
+        function obtenerNombreRol(rolId) {
+            const roles = {
+                'admin': 'Administrador',
+                'gerente': 'Gerente',
+                'vendedor': 'Vendedor',
+                'almacen': 'Almacén',
+                'soporte': 'Soporte'
+            };
+            return roles[rolId] || rolId;
+        }
+
+        function actualizarEstadisticas() {
+            const totalTrabajadores = trabajadores.length;
+            const trabajadoresActivos = trabajadores.filter(t => t.estado === 'activo').length;
+            const rolesActivos = 5; // Roles predefinidos
+            
+            // Calcular nuevos este mes
+            const hoy = new Date();
+            const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+            const nuevosEsteMes = trabajadores.filter(t => {
+                try {
+                    if (t.fechaCreacion && t.fechaCreacion.toDate) {
+                        const fechaCreacion = t.fechaCreacion.toDate();
+                        return fechaCreacion >= inicioMes;
+                    }
+                    return false;
+                } catch {
+                    return false;
+                }
+            }).length;
+            
+            document.getElementById('total-trabajadores').textContent = totalTrabajadores;
+            document.getElementById('trabajadores-activos').textContent = trabajadoresActivos;
+            document.getElementById('roles-activos').textContent = rolesActivos;
+            document.getElementById('nuevos-mes').textContent = nuevosEsteMes;
+        }
+
+        function formatFecha(fecha) {
+            if (!fecha) return "No disponible";
+            try {
+                if (fecha.toDate) {
+                    // Es un timestamp de Firebase
+                    return fecha.toDate().toLocaleDateString('es-ES');
+                } else if (typeof fecha === 'string') {
+                    // Es una cadena de fecha
+                    return new Date(fecha).toLocaleDateString('es-ES');
+                }
+                return new Date(fecha).toLocaleDateString('es-ES');
+            } catch {
+                return "Fecha inválida";
+            }
+        }
+
+        function exportarDatos() {
+            // Crear datos para exportar
+            const datosExportar = {
+                trabajadores: trabajadores,
+                fechaExportacion: new Date().toISOString(),
+                total: trabajadores.length
+            };
+            
+            // Crear y descargar archivo JSON
+            const datosStr = JSON.stringify(datosExportar, null, 2);
+            const datosBlob = new Blob([datosStr], {type: 'application/json'});
+            const url = URL.createObjectURL(datosBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `empleados_zapateria_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            console.log('✅ Datos exportados correctamente');
+            mostrarEstadoFirebase('✅ Datos exportados correctamente', 'firebase-connected');
+        }
+
+        // =============================================
+        // INICIALIZACIÓN
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Iniciando panel de gestión de trabajadores...');
+            
+            // Inicializar Firebase
+            if (inicializarFirebase()) {
+                // Configurar event listeners para formularios
+                document.getElementById('formTrabajador').addEventListener('submit', guardarTrabajador);
+                
+                // Cargar datos iniciales
+                cargarTrabajadores();
+                
+                // Actualizar automáticamente cada 30 segundos
+                setInterval(() => {
+                    cargarTrabajadores();
+                }, 30000);
+            }
+        });
+    </script>
+</body>
+</html>

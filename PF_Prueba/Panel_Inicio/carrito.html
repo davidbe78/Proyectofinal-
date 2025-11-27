@@ -1,0 +1,105 @@
+<!-- Sección Carrito de Compras -->
+<section id="carrito" class="cart-section">
+    <div class="cart-container">
+        <div class="cart-header">
+            <h2 class="section-title">Finalizar Compra</h2>
+        </div>
+
+        <div class="cart-content">
+            <!-- Botón Comprar Ya -->
+            <div class="checkout-simple">
+                <a href="/PF_Prueba/Panel_Formulario/formulario_compra.html" class="comprar-ya-btn">
+                    <i class="fas fa-credit-card"></i> Comprar Ya
+                </a>
+                <p class="checkout-description">
+                    Completa tu información de envío y pago
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.cart-section {
+    padding: 100px 0 50px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+}
+
+.cart-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.cart-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.cart-header .section-title {
+    font-size: 2.5rem;
+    color: var(--dark-color);
+    margin-bottom: 20px;
+}
+
+.checkout-simple {
+    text-align: center;
+    background: white;
+    padding: 60px 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.comprar-ya-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px 50px;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.3rem;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.comprar-ya-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(39, 174, 96, 0.4);
+    background: linear-gradient(135deg, #219653, #27ae60);
+}
+
+.checkout-description {
+    color: #666;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .cart-header .section-title {
+        font-size: 2rem;
+    }
+    
+    .comprar-ya-btn {
+        padding: 18px 40px;
+        font-size: 1.2rem;
+    }
+    
+    .checkout-simple {
+        padding: 40px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .comprar-ya-btn {
+        padding: 16px 30px;
+        font-size: 1.1rem;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+</style>

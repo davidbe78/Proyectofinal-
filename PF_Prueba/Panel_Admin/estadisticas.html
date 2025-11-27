@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Estadísticas - Zapatería Elegante</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #F4A460 0%, #8B4513 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #3498db;
+            display: block;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chart-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #3498db;
+            font-size: 1.1rem;
+        }
+        
+        .firebase-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Dashboard de Estadísticas</h1>
+            <p class="subtitle">Análisis en tiempo real de ventas e inventario</p>
+        </header>
+        
+        <div class="firebase-status">
+            <div class="status-indicator" id="firebase-status"></div>
+            <span id="firebase-status-text">Conectando a Firebase...</span>
+        </div>
+        
+        <!-- Estadísticas Rápidas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number" id="total-ventas">$0</span>
+                <span class="stat-label">Ventas Totales</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="total-compras">0</span>
+                <span class="stat-label">Total Compras</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="productos-vendidos">0</span>
+                <span class="stat-label">Productos Vendidos</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="clientes-unicos">0</span>
+                <span class="stat-label">Clientes Únicos</span>
+            </div>
+        </div>
+        
+        <!-- Gráficas -->
+        <div class="charts-container">
+            <!-- Gráfica de Barras: Ventas por Producto -->
+            <div class="chart-card">
+                <h3 class="chart-title">📦 Ventas por Producto</h3>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gráfica de Línea: Ventas por Mes -->
+            <div class="chart-card">
+                <h3 class="chart-title">📈 Ventas por Mes</h3>
+                <div class="chart-container">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gráfica de Dona: Distribución de Inventario -->
+            <div class="chart-card">
+                <h3 class="chart-title">🍩 Distribución de Productos</h3>
+                <div class="chart-container">
+                    <canvas id="doughnutChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gráfica Adicional: Métodos de Pago -->
+            <div class="chart-card">
+                <h3 class="chart-title">💳 Métodos de Pago</h3>
+                <div class="chart-container">
+                    <canvas id="paymentChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button class="btn" onclick="cargarDatos()">
+                🔄 Actualizar Datos
+            </button>
+            <button class="btn btn-secondary" onclick="window.history.back()">
+                ← Volver al Panel
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 🔥 CONFIGURACIÓN DE FIREBASE - REEMPLAZA CON TUS DATOS
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "proyecto-final-kd.firebaseapp.com",
+            projectId: "proyecto-final-kd",
+            storageBucket: "proyecto-final-kd.appspot.com",
+            messagingSenderId: "TU_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+
+        let db = null;
+        let charts = {};
+
+        // Inicializar Firebase
+        function initializeFirebase() {
+            try {
+                if (typeof firebase === 'undefined') {
+                    throw new Error('Firebase SDK no cargado');
+                }
+                
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                
+                document.getElementById('firebase-status-text').textContent = '✅ Conectado a Firebase';
+                console.log("✅ Firebase inicializado");
+                return true;
+                
+            } catch (error) {
+                console.error("❌ Error:", error);
+                document.getElementById('firebase-status-text').textContent = '❌ Error: ' + error.message;
+                return false;
+            }
+        }
+
+        // Funciones para procesar datos (igual que en el panel anterior)
+        function getCliente(data) {
+            if (data.cliente && typeof data.cliente === 'object' && data.cliente.nombre) {
+                return data.cliente.nombre;
+            }
+            if (data.cliente && typeof data.cliente === 'string') {
+                return data.cliente;
+            }
+            if (data.nombre) {
+                return data.nombre;
+            }
+            return "No especificado";
+        }
+
+        function getProducto(data) {
+            if (data.producto && typeof data.producto === 'object' && data.producto.nombre) {
+                return data.producto.nombre;
+            }
+            if (data.producto && typeof data.producto === 'string') {
+                return data.producto;
+            }
+            return "No especificado";
+        }
+
+        function getTotal(data) {
+            if (data.pago && data.pago.total) {
+                return data.pago.total;
+            }
+            if (data.total) {
+                return data.total;
+            }
+            if (data.producto && data.producto.precioUnitario && data.producto.cantidad) {
+                return data.producto.precioUnitario * data.producto.cantidad;
+            }
+            if (data.producto && data.producto.precioUnitario && data.cantidad) {
+                return data.producto.precioUnitario * data.cantidad;
+            }
+            return 0;
+        }
+
+        function getCantidad(data) {
+            if (data.producto && data.producto.cantidad) {
+                return data.producto.cantidad;
+            }
+            if (data.cantidad) {
+                return data.cantidad;
+            }
+            return 1;
+        }
+
+        function getMetodoPago(data) {
+            if (data.pago && data.pago.metodo) {
+                return data.pago.metodo;
+            }
+            if (data.metodoPago) {
+                return data.metodoPago;
+            }
+            return "No especificado";
+        }
+
+        function getMes(fecha) {
+            if (!fecha) return "Sin fecha";
+            try {
+                if (fecha.seconds) {
+                    const date = new Date(fecha.seconds * 1000);
+                    return date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+                }
+                const date = new Date(fecha);
+                return date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+            } catch {
+                return "Sin fecha";
+            }
+        }
+
+        // Función principal para cargar y procesar datos
+        async function cargarDatos() {
+            try {
+                document.getElementById('firebase-status-text').textContent = '📥 Cargando datos...';
+                
+                if (!db) throw new Error("Base de datos no inicializada");
+                
+                const snapshot = await db.collection("compras").get();
+                const compras = [];
+                const clientesUnicos = new Set();
+                let totalVentas = 0;
+                let totalProductos = 0;
+                
+                // Procesar datos
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const compra = {
+                        id: doc.id,
+                        cliente: getCliente(data),
+                        producto: getProducto(data),
+                        total: getTotal(data),
+                        cantidad: getCantidad(data),
+                        metodoPago: getMetodoPago(data),
+                        fecha: data.fecha,
+                        mes: getMes(data.fecha)
+                    };
+                    
+                    compras.push(compra);
+                    clientesUnicos.add(compra.cliente);
+                    totalVentas += parseFloat(compra.total);
+                    totalProductos += parseInt(compra.cantidad);
+                });
+
+                // Actualizar estadísticas rápidas
+                document.getElementById('total-ventas').textContent = `$${totalVentas.toFixed(2)}`;
+                document.getElementById('total-compras').textContent = compras.length;
+                document.getElementById('productos-vendidos').textContent = totalProductos;
+                document.getElementById('clientes-unicos').textContent = clientesUnicos.size;
+                
+                // Generar gráficas
+                generarGraficaBarras(compras);
+                generarGraficaLinea(compras);
+                generarGraficaDona(compras);
+                generarGraficaPagos(compras);
+                
+                document.getElementById('firebase-status-text').textContent = 
+                    `✅ Datos cargados - ${compras.length} compras procesadas`;
+                
+            } catch (error) {
+                console.error("❌ Error cargando datos:", error);
+                document.getElementById('firebase-status-text').textContent = '❌ Error: ' + error.message;
+            }
+        }
+
+        // 1. Gráfica de Barras: Ventas por Producto
+        function generarGraficaBarras(compras) {
+            const productos = {};
+            
+            compras.forEach(compra => {
+                const producto = compra.producto;
+                if (!productos[producto]) {
+                    productos[producto] = 0;
+                }
+                productos[producto] += parseFloat(compra.total);
+            });
+            
+            const ctx = document.getElementById('barChart').getContext('2d');
+            
+            // Destruir gráfica anterior si existe
+            if (charts.barChart) {
+                charts.barChart.destroy();
+            }
+            
+            charts.barChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(productos),
+                    datasets: [{
+                        label: 'Ventas en USD',
+                        data: Object.values(productos),
+                        backgroundColor: [
+                            '#3498db', '#2ecc71', '#e74c3c', '#f39c12',
+                            '#9b59b6', '#1abc9c', '#d35400', '#34495e'
+                        ],
+                        borderColor: [
+                            '#2980b9', '#27ae60', '#c0392b', '#e67e22',
+                            '#8e44ad', '#16a085', '#e74c3c', '#2c3e50'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Ventas Totales por Producto'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Gráfica de Línea: Ventas por Mes
+        function generarGraficaLinea(compras) {
+            const ventasPorMes = {};
+            
+            compras.forEach(compra => {
+                const mes = compra.mes;
+                if (!ventasPorMes[mes]) {
+                    ventasPorMes[mes] = 0;
+                }
+                ventasPorMes[mes] += parseFloat(compra.total);
+            });
+            
+            const ctx = document.getElementById('lineChart').getContext('2d');
+            
+            if (charts.lineChart) {
+                charts.lineChart.destroy();
+            }
+            
+            charts.lineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(ventasPorMes),
+                    datasets: [{
+                        label: 'Ventas Mensuales',
+                        data: Object.values(ventasPorMes),
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: '#3498db',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Evolución de Ventas Mensuales'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. Gráfica de Dona: Distribución de Productos
+        function generarGraficaDona(compras) {
+            const distribucionProductos = {};
+            
+            compras.forEach(compra => {
+                const producto = compra.producto;
+                if (!distribucionProductos[producto]) {
+                    distribucionProductos[producto] = 0;
+                }
+                distribucionProductos[producto] += parseInt(compra.cantidad);
+            });
+            
+            const ctx = document.getElementById('doughnutChart').getContext('2d');
+            
+            if (charts.doughnutChart) {
+                charts.doughnutChart.destroy();
+            }
+            
+            charts.doughnutChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(distribucionProductos),
+                    datasets: [{
+                        data: Object.values(distribucionProductos),
+                        backgroundColor: [
+                            '#3498db', '#2ecc71', '#e74c3c', '#f39c12',
+                            '#9b59b6', '#1abc9c', '#d35400', '#34495e'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribución de Unidades Vendidas'
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. Gráfica de Métodos de Pago
+        function generarGraficaPagos(compras) {
+            const metodosPago = {};
+            
+            compras.forEach(compra => {
+                const metodo = compra.metodoPago;
+                if (!metodosPago[metodo]) {
+                    metodosPago[metodo] = 0;
+                }
+                metodosPago[metodo]++;
+            });
+            
+            const ctx = document.getElementById('paymentChart').getContext('2d');
+            
+            if (charts.paymentChart) {
+                charts.paymentChart.destroy();
+            }
+            
+            charts.paymentChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(metodosPago),
+                    datasets: [{
+                        data: Object.values(metodosPago),
+                        backgroundColor: [
+                            '#3498db', '#2ecc71', '#e74c3c', '#f39c12',
+                            '#9b59b6', '#1abc9c'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribución de Métodos de Pago'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            if (initializeFirebase()) {
+                cargarDatos();
+                
+                // Actualizar automáticamente cada 2 minutos
+                setInterval(cargarDatos, 120000);
+            }
+        });
+    </script>
+</body>
+</html>

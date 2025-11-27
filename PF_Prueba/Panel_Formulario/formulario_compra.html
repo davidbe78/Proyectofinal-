@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Compra - Zapatería Elegante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- En el <head> -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="/PF_Prueba/Json/firebase-config.js"></script>
+    <style>
+        /* ESTILOS COMPLETOS Y AUTOCONTENIDOS */
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #F4A460;
+            --light-color: #FFF8DC;
+            --dark-color: #654321;
+            --text-color: #333333;
+            --light-text: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: var(--dark-color);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .purchase-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-section {
+            background: var(--light-color);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-section h3 {
+            color: var(--dark-color);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section h3 i {
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+        }
+
+        /* SELECTOR DE TALLAS - GARANTIZADO */
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .size-option {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background-color: #fff;
+            user-select: none;
+        }
+
+        .size-option:hover {
+            border-color: var(--primary-color);
+            background-color: #f9f9f9;
+            transform: translateY(-2px);
+        }
+
+        .size-option.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        /* RESUMEN DE PRECIOS */
+        .price-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid var(--accent-color);
+            margin-top: 20px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .price-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid var(--accent-color);
+        }
+
+        /* MÉTODOS DE PAGO */
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .payment-option:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .payment-option input[type="radio"] {
+            margin: 0;
+        }
+
+        .payment-option label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        /* BOTONES */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .cancel-btn, .submit-purchase-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .cancel-btn {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+        }
+
+        .cancel-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .submit-purchase-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .submit-purchase-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        /* MODAL DE CONFIRMACIÓN */
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .confirmation-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: modalAppear 0.4s ease;
+        }
+
+        .confirmation-header {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .confirmation-header i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .confirmation-header h2 {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .confirmation-body {
+            padding: 30px;
+        }
+
+        .order-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .order-details p {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .order-details strong {
+            color: var(--dark-color);
+        }
+
+        .confirmation-message {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-top: 20px;
+        }
+
+        .confirmation-actions {
+            display: flex;
+            gap: 15px;
+            padding: 0 30px 30px;
+        }
+
+        .confirmation-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .confirmation-btn.primary {
+            background: var(--primary-color);
+        }
+
+        .confirmation-btn.secondary {
+            background: #6c757d;
+        }
+
+        .confirmation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 25px;
+                margin: 0 10px;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .cancel-btn, .submit-purchase-btn {
+                width: 100%;
+            }
+            
+            .confirmation-actions {
+                flex-direction: column;
+            }
+            
+            .size-selector {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .form-section h3 {
+                font-size: 1.1rem;
+            }
+            
+            .size-option {
+                width: 45px;
+                height: 45px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Finalizar Compra</h1>
+            <p>Complete la información para procesar su pedido</p>
+        </div>
+
+        <form id="purchase-form" class="purchase-form">
+            <!-- Información Personal -->
+            <div class="form-section">
+                <h3><i class="fas fa-user"></i> Información Personal</h3>
+                <div class="form-group">
+                    <label for="customer-name">Nombre Completo *</label>
+                    <input type="text" id="customer-name" name="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-email">Correo Electrónico *</label>
+                    <input type="email" id="customer-email" name="customer-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">Teléfono *</label>
+                    <input type="tel" id="customer-phone" name="customer-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="shipping-address">Dirección de Envío *</label>
+                    <input type="text" id="shipping-address" name="shipping-address" required>
+                </div>
+            </div>
+
+            <!-- Selección de Producto -->
+            <div class="form-section">
+                <h3><i class="fas fa-shopping-bag"></i> Seleccionar Producto</h3>
+                <div class="form-group">
+                    <label for="product-select">Producto *</label>
+                    <select id="product-select" name="product-select" required>
+                        <option value="">Selecciona un producto</option>
+                        <option value="zapato-formal" data-price="89.99">Zapato Formal Hombre - $89.99</option>
+                        <option value="zapatillas-deportivas" data-price="65.99">Zapatillas Deportivas - $65.99</option>
+                        <option value="botas-cuero" data-price="120.99">Botas de Cuero - $120.99</option>
+                        <option value="sandalias-playa" data-price="35.99">Sandalias de Playa - $35.99</option>
+                        <option value="mocasines-elegantes" data-price="75.50">Mocasines Elegantes - $75.50</option>
+                        <option value="tennis-urbanos" data-price="55.75">Tennis Urbanos - $55.75</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-quantity">Cantidad *</label>
+                    <input type="number" id="product-quantity" name="product-quantity" min="1" max="10" value="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Talla *</label>
+                    <div class="size-selector">
+                        <div class="size-option selected" data-size="40">40</div>
+                        <div class="size-option" data-size="41">41</div>
+                        <div class="size-option" data-size="42">42</div>
+                        <div class="size-option" data-size="43">43</div>
+                        <div class="size-option" data-size="44">44</div>
+                    </div>
+                </div>
+                
+                <div class="price-summary">
+                    <div class="price-item">
+                        <span>Precio unitario:</span>
+                        <span id="unit-price">$0.00</span>
+                    </div>
+                    <div class="price-item">
+                        <span>Cantidad:</span>
+                        <span id="quantity-display">1</span>
+                    </div>
+                    <div class="price-total">
+                        <span>Total:</span>
+                        <span id="total-price">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Método de Pago -->
+            <div class="form-section">
+                <h3><i class="fas fa-credit-card"></i> Método de Pago</h3>
+                <div class="payment-methods">
+                    <div class="payment-option">
+                        <input type="radio" id="payment-card" name="payment-method" value="Tarjeta Crédito" checked>
+                        <label for="payment-card">
+                            <i class="fas fa-credit-card"></i>
+                            Tarjeta de Crédito
+                        </label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="payment-debit" name="payment-method" value="Tarjeta Débito">
+                        <label for="payment-debit">
+                            <i class="fas fa-credit-card"></i>
+                            Tarjeta de Débito
+                        </label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="payment-cash" name="payment-method" value="Efectivo">
+                        <label for="payment-cash">
+                            <i class="fas fa-money-bill-wave"></i>
+                            Efectivo
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="form-actions">
+                <a href="/PF_Prueba/index.html" class="cancel-btn">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="submit-purchase-btn">
+                    <i class="fas fa-check"></i> Confirmar Compra
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div id="purchase-confirmation" class="confirmation-modal">
+        <div class="confirmation-content">
+            <div class="confirmation-header">
+                <i class="fas fa-check-circle"></i>
+                <h2>¡Compra Realizada con Éxito!</h2>
+            </div>
+            <div class="confirmation-body">
+                <p>Tu pedido ha sido procesado correctamente.</p>
+                <div class="order-details">
+                    <p><strong>Cliente:</strong> <span id="confirmation-customer-name"></span></p>
+                    <p><strong>Email:</strong> <span id="confirmation-customer-email"></span></p>
+                    <p><strong>Dirección:</strong> <span id="confirmation-customer-address"></span></p>
+                    <p><strong>Teléfono:</strong> <span id="confirmation-customer-phone"></span></p>
+                    <p><strong>Producto:</strong> <span id="confirmation-product"></span></p>
+                    <p><strong>Talla:</strong> <span id="confirmation-size"></span></p>
+                    <p><strong>Cantidad:</strong> <span id="confirmation-quantity"></span></p>
+                    <p><strong>Método de pago:</strong> <span id="confirmation-payment"></span></p>
+                    <p><strong>Total:</strong> <span id="confirmation-total"></span></p>
+                </div>
+                <p class="confirmation-message">
+                    ¡Gracias por tu compra!
+                </p>
+            </div>
+            <div class="confirmation-actions">
+                <a href="/PF_Prueba/Panel_Formulario/formulario_compra.html" class="confirmation-btn primary">
+                    <i class="fas fa-shopping-bag"></i> Seguir Comprando
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JAVASCRIPT COMPLETO Y FUNCIONAL
+        console.log('🚀 FORMULARIO DE COMPRA INICIADO');
+
+        // Variables globales
+        let selectedSize = '40';
+
+        // FUNCIÓN PARA GUARDAR EN FIREBASE - NUEVA
+        async function savePurchaseToFirebase(formData, productName) {
+            try {
+                console.log('📡 Conectando con Firebase...');
+                
+                const db = firebase.firestore();
+                
+                const purchaseData = {
+                    cliente: formData.customerName,
+                    email: formData.customerEmail,
+                    direccion: formData.customerAddress,
+                    telefono: formData.customerPhone,
+                    producto: productName,
+                    talla: selectedSize,
+                    cantidad: parseInt(document.getElementById('product-quantity')?.value || '1'),
+                    metodoPago: formData.paymentMethod,
+                    total: parseFloat(formData.totalPrice.replace('$', '') || '0'),
+                    fecha: new Date(),
+                    status: "completado"
+                };
+                
+                console.log('💾 Guardando compra en Firebase:', purchaseData);
+                
+                // Guardar en Firestore
+                const docRef = await db.collection('compras').add(purchaseData);
+                console.log('✅ ¡COMPRA GUARDADA EN FIREBASE! ID:', docRef.id);
+                
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Error al guardar en Firebase:', error);
+                alert('Error al guardar la compra: ' + error.message);
+                return false;
+            }
+        }
+
+        // 1. INICIALIZAR TALLAS
+        function initializeSizes() {
+            const sizeOptions = document.querySelectorAll('.size-option');
+            console.log('👟 Inicializando', sizeOptions.length, 'tallas');
+            
+            sizeOptions.forEach(option => {
+                // Configurar estilos
+                option.style.cursor = 'pointer';
+                option.style.userSelect = 'none';
+                
+                // Event listener directo
+                option.addEventListener('click', function() {
+                    console.log('🎯 Talla clickeada:', this.getAttribute('data-size'));
+                    
+                    // Remover selección anterior
+                    sizeOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Agregar selección actual
+                    this.classList.add('selected');
+                    selectedSize = this.getAttribute('data-size');
+                    
+                    console.log('✅ Talla seleccionada:', selectedSize);
+                });
+            });
+        }
+
+        // 2. ACTUALIZAR PRECIOS
+        function updatePrices() {
+            const productSelect = document.getElementById('product-select');
+            const quantityInput = document.getElementById('product-quantity');
+            const unitPriceElement = document.getElementById('unit-price');
+            const quantityDisplay = document.getElementById('quantity-display');
+            const totalPriceElement = document.getElementById('total-price');
+            
+            if (!productSelect || !quantityInput) return;
+            
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            let unitPrice = 0;
+            
+            if (selectedOption && selectedOption.value !== "") {
+                unitPrice = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            }
+            
+            const quantity = parseInt(quantityInput.value) || 1;
+            const total = unitPrice * quantity;
+            
+            if (unitPriceElement) unitPriceElement.textContent = `$${unitPrice.toFixed(2)}`;
+            if (quantityDisplay) quantityDisplay.textContent = quantity;
+            if (totalPriceElement) totalPriceElement.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // 3. MANEJAR ENVÍO DEL FORMULARIO - MODIFICADA
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            console.log('📦 Formulario enviado - Iniciando proceso de compra...');
+            
+            const productSelect = document.getElementById('product-select');
+            
+            // Validar producto seleccionado
+            if (!productSelect || productSelect.value === "") {
+                alert("Por favor selecciona un producto");
+                return;
+            }
+            
+            const selectedProduct = productSelect.options[productSelect.selectedIndex];
+            const productName = selectedProduct ? selectedProduct.text.split(' - ')[0] : '';
+            
+            // Obtener datos del formulario
+            const formData = {
+                customerName: document.getElementById('customer-name')?.value || '',
+                customerEmail: document.getElementById('customer-email')?.value || '',
+                customerAddress: document.getElementById('shipping-address')?.value || '',
+                customerPhone: document.getElementById('customer-phone')?.value || '',
+                paymentMethod: document.querySelector('input[name="payment-method"]:checked')?.value || '',
+                totalPrice: document.getElementById('total-price')?.textContent || '$0.00'
+            };
+            
+            // Validar campos requeridos
+            if (!formData.customerName || !formData.customerEmail || !formData.customerPhone || !formData.customerAddress) {
+                alert("Por favor completa todos los campos requeridos");
+                return;
+            }
+            
+            console.log('🛒 Datos del cliente:', formData);
+            
+            // Mostrar loading
+            const submitBtn = document.querySelector('.submit-purchase-btn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+            submitBtn.disabled = true;
+            
+            try {
+                // 🔥🔥🔥 ESTA ES LA LÍNEA CLAVE QUE FALTA 🔥🔥🔥
+                console.log('🔄 Llamando a savePurchaseToFirebase...');
+                const success = await savePurchaseToFirebase(formData, productName);
+                
+                if (success) {
+                    console.log('🎉 ¡Compra guardada exitosamente en Firebase!');
+                    
+                    // Actualizar modal de confirmación
+                    updateConfirmationModal(productName);
+                    
+                    // Mostrar modal
+                    const confirmationModal = document.getElementById('purchase-confirmation');
+                    if (confirmationModal) {
+                        confirmationModal.style.display = 'flex';
+                    }
+                    
+                    // Limpiar formulario
+                    document.getElementById('purchase-form').reset();
+                    selectedSize = '40';
+                    initializeSizes();
+                    updatePrices();
+                }
+                
+            } catch (error) {
+                console.error('Error en el proceso de compra:', error);
+                alert('Error al procesar la compra: ' + error.message);
+            } finally {
+                // Restaurar botón
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // 4. ACTUALIZAR MODAL DE CONFIRMACIÓN
+        function updateConfirmationModal(productName) {
+            const elements = {
+                customerName: document.getElementById('confirmation-customer-name'),
+                customerEmail: document.getElementById('confirmation-customer-email'),
+                customerAddress: document.getElementById('confirmation-customer-address'),
+                customerPhone: document.getElementById('confirmation-customer-phone'),
+                product: document.getElementById('confirmation-product'),
+                size: document.getElementById('confirmation-size'),
+                quantity: document.getElementById('confirmation-quantity'),
+                payment: document.getElementById('confirmation-payment'),
+                total: document.getElementById('confirmation-total')
+            };
+
+            // Obtener valores del formulario
+            const formData = {
+                customerName: document.getElementById('customer-name')?.value || 'No proporcionado',
+                customerEmail: document.getElementById('customer-email')?.value || 'No proporcionado',
+                customerAddress: document.getElementById('shipping-address')?.value || 'No proporcionado',
+                customerPhone: document.getElementById('customer-phone')?.value || 'No proporcionado',
+                paymentMethod: document.querySelector('input[name="payment-method"]:checked')?.value || 'No seleccionado',
+                totalPrice: document.getElementById('total-price')?.textContent || '$0.00'
+            };
+
+            // Actualizar modal
+            if (elements.customerName) elements.customerName.textContent = formData.customerName;
+            if (elements.customerEmail) elements.customerEmail.textContent = formData.customerEmail;
+            if (elements.customerAddress) elements.customerAddress.textContent = formData.customerAddress;
+            if (elements.customerPhone) elements.customerPhone.textContent = formData.customerPhone;
+            if (elements.product) elements.product.textContent = productName;
+            if (elements.size) elements.size.textContent = selectedSize;
+            if (elements.quantity) elements.quantity.textContent = document.getElementById('product-quantity')?.value || '1';
+            if (elements.payment) elements.payment.textContent = formData.paymentMethod;
+            if (elements.total) elements.total.textContent = formData.totalPrice;
+        }
+
+        // 5. INICIALIZAR TODO
+        function initializeForm() {
+            console.log('🚀 INICIALIZANDO FORMULARIO');
+            
+            // Inicializar tallas
+            initializeSizes();
+            
+            // Configurar eventos
+            const productSelect = document.getElementById('product-select');
+            const quantityInput = document.getElementById('product-quantity');
+            const purchaseForm = document.getElementById('purchase-form');
+            const viewDetailsBtn = document.getElementById('view-order-details');
+            
+            if (productSelect) {
+                productSelect.addEventListener('change', updatePrices);
+            }
+            
+            if (quantityInput) {
+                quantityInput.addEventListener('input', updatePrices);
+            }
+            
+            if (purchaseForm) {
+                purchaseForm.addEventListener('submit', handleFormSubmit);
+            }
+            
+            if (viewDetailsBtn) {
+                viewDetailsBtn.addEventListener('click', function() {
+                    alert('Aquí se mostrarían los detalles completos del pedido');
+                });
+            }
+            
+            // Actualizar precios iniciales
+            updatePrices();
+            
+            console.log('✅ FORMULARIO INICIALIZADO CORRECTAMENTE');
+        }
+
+        // EJECUTAR CUANDO EL DOCUMENTO ESTÉ LISTO
+        document.addEventListener('DOMContentLoaded', initializeForm);
+
+        console.log('🎯 SISTEMA LISTO - LAS TALLAS DEBERÍAN FUNCIONAR');
+    </script>
+</body>
+</html>

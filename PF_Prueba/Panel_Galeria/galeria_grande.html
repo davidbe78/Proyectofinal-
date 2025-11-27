@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería de Productos - Zapatería Elegante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Variables CSS */
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #F4A460;
+            --light-color: #FFF8DC;
+            --dark-color: #654321;
+            --text-color: #333333;
+            --light-text: #FFFFFF;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Reset y estilos base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f9f9f9;
+        }
+
+        /* Navegación */
+        .navbar {
+            background-color: var(--light-color);
+            box-shadow: var(--shadow);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            padding: 0 15px;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            height: 70px;
+            gap: 40px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            flex: 1;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-icon {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+
+        .logo-text {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Sección Galería */
+        .gallery-section {
+            padding: 120px 0 80px;
+            background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--dark-color);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Filtros */
+        .gallery-filters {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Barra de búsqueda */
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid var(--primary-color);
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.2);
+        }
+
+        /* Grid de galería */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-product {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .gallery-product:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Imagen del producto */
+        .product-image {
+            position: relative;
+            overflow: hidden;
+            height: 250px;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .gallery-product:hover .product-image img {
+            transform: scale(1.1);
+        }
+
+        /* Información del producto */
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-name {
+            font-size: 1.4rem;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .product-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .add-to-cart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .add-to-cart-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--dark-color);
+            color: var(--light-text);
+            padding: 40px 0 20px;
+            margin-top: 80px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-logo .logo-icon {
+            color: var(--accent-color);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .mobile-menu-button {
+                display: block;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .gallery-filters {
+                gap: 10px;
+            }
+            
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-section {
+                padding: 100px 0 60px;
+            }
+            
+            .section-subtitle {
+                font-size: 1rem;
+                margin-bottom: 30px;
+            }
+            
+            .product-info {
+                padding: 20px;
+            }
+            
+            .product-name {
+                font-size: 1.2rem;
+            }
+            
+            .add-to-cart-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .nav-container {
+                gap: 15px;
+            }
+            
+            .nav-left {
+                gap: 15px;
+            }
+            
+            .logo-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="nav-logo">
+                    <i class="fas fa-shoe-prints logo-icon"></i>
+                    <span class="logo-text">Zapatería Elegante</span>
+                </div>
+                <div class="nav-menu">
+                    <a href="index.html#inicio" class="nav-link">Inicio</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sección Galería -->
+    <section id="galeria" class="gallery-section">
+        <div class="section-container">
+            <h2 class="section-title">Galería de Productos</h2>
+            <p class="section-subtitle">Descubre nuestra exclusiva colección de calzado</p>
+            
+            <!-- Filtros -->
+            <div class="gallery-filters">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="formal">Formales</button>
+                <button class="filter-btn" data-filter="deportivo">Deportivos</button>
+                <button class="filter-btn" data-filter="casual">Casuales</button>
+            </div>
+
+            <!-- Barra de búsqueda -->
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Buscar productos...">
+                </div>
+            </div>
+
+            <!-- Grid de productos -->
+            <div class="gallery-grid">
+                <!-- Producto 1 -->
+                <div class="gallery-product" data-category="formal" data-name="zapato formal hombre">
+                    <div class="product-image">
+                        <img src="https://images.unsplash.com/photo-1542280756-74b2f55e73ab?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=870&q=80" alt="Zapato Formal Hombre">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Zapato Formal Hombre</h3>
+                        <p class="product-description">Elegante zapato de cuero para ocasiones especiales.</p>
+                        <div class="product-price">$89.99</div>
+                    </div>
+                </div>
+
+                <!-- Producto 2 -->
+                <div class="gallery-product" data-category="deportivo" data-name="zapatillas deportivas">
+                    <div class="product-image">
+                        <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=898&q=80" alt="Zapatillas Deportivas">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Zapatillas Deportivas</h3>
+                        <p class="product-description">Ideales para ejercicio y uso casual diario.</p>
+                        <div class="product-price">$65.99</div>
+                    </div>
+                </div>
+
+                <!-- Producto 3 -->
+                <div class="gallery-product" data-category="casual" data-name="botas de cuero">
+                    <div class="product-image">
+                        <img src="/PF_Prueba/Imagenes/botas.jpg" alt="Botas de Cuero">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Botas de Cuero</h3>
+                        <p class="product-description">Duraderas y resistentes para todo tipo de clima.</p>
+                        <div class="product-price">$120.99</div>
+                    </div>
+                </div>
+
+                <!-- Producto 4 -->
+                <div class="gallery-product" data-category="casual" data-name="sandalias de playa">
+                    <div class="product-image">
+                        <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=880&q=80" alt="Sandalias de Playa">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Sandalias de Playa</h3>
+                        <p class="product-description">Cómodas y frescas para días soleados.</p>
+                        <div class="product-price">$35.99</div>
+                    </div>
+                </div>
+
+                <!-- Producto 5 -->
+                <div class="gallery-product" data-category="formal" data-name="mocasines elegantes">
+                    <div class="product-image">
+                        <img src="https://images.unsplash.com/photo-1595341888016-a392ef81b7de?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=879&q=80" alt="Mocasines Elegantes">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Mocasines Elegantes</h3>
+                        <p class="product-description">Perfectos para looks casuales y semi-formales.</p>
+                        <div class="product-price">$75.50</div>
+                    </div>
+                </div>
+
+                <!-- Producto 6 -->
+                <div class="gallery-product" data-category="deportivo" data-name="tennis urbanos">
+                    <div class="product-image">
+                        <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=764&q=80" alt="Tennis Urbanos">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Tennis Urbanos</h3>
+                        <p class="product-description">Estilo moderno y comodidad para el día a día.</p>
+                        <div class="product-price">$55.75</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-shoe-prints logo-icon"></i>
+                <span>Zapatería Elegante</span>
+            </div>
+            <div class="footer-links">
+                <a href="javascript:void(0)" onclick="navigateTo('inicio')">Inicio</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Zapatería Elegante. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+// Función universal para navegación
+function navigateTo(destino) {
+    const rutas = {
+        'inicio': '../index.html',
+        'productos': '../Panel_Inicio/productos.html', 
+        'galeria': '../Panel_Inicio/galeria.html',
+        'contacto': '../Panel_Inicio/contacto.html',
+        'carrito': '../Panel_Carrito/carrito.html'
+    };
+    
+    // Verificar si el archivo existe antes de redirigir
+    const ruta = rutas[destino];
+    if (ruta) {
+        window.location.href = ruta;
+    } else {
+        console.error('Ruta no encontrada:', destino);
+        alert('Página en desarrollo: ' + destino);
+    }
+}
+
+// También actualiza la navegación principal
+document.addEventListener('DOMContentLoaded', function() {
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href && href.includes('index.html')) {
+            link.href = '../index.html';
+        } else if (href && href.includes('carrito.html')) {
+            link.href = '../Panel_Carrito/carrito.html';
+        } else if (href && href.includes('galeria.html')) {
+            link.href = '../Panel_Inicio/galeria.html';
+        }
+        // Los otros enlaces mantienen su href original
+    });
+});
+</script>
+
+    <script>
+        // JavaScript para filtros y búsqueda
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const galleryProducts = document.querySelectorAll('.gallery-product');
+            const searchInput = document.getElementById('search-input');
+
+            // Filtrado por categoría
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remover clase active de todos los botones
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    
+                    galleryProducts.forEach(product => {
+                        if (filter === 'all' || product.getAttribute('data-category') === filter) {
+                            product.style.display = 'block';
+                        } else {
+                            product.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Búsqueda en tiempo real
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                galleryProducts.forEach(product => {
+                    const productName = product.getAttribute('data-name').toLowerCase();
+                    const productDescription = product.querySelector('.product-description').textContent.toLowerCase();
+                    
+                    if (productName.includes(searchTerm) || productDescription.includes(searchTerm)) {
+                        product.style.display = 'block';
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
